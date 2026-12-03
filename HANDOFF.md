@@ -31,8 +31,14 @@ Clones: Nectar `~/Git/trend.ice`; Gadi `~/trend.ice`; Setonix
     2026-12-03T01:24Z.
 - The log has `pulse check failed (non-fatal): Key error: Attempted to
   register factory for scheme 'file' but that scheme is already
-  registered` once per source. The run completes; the cause is not
-  traced.
+  registered` once per source. The run completes. Cause: two Arrow C++
+  libraries in one process, R arrow 25.0.1 and the system libarrow 26
+  that GDAL 3.13.3 links. With both loaded, `open_dataset` fails in
+  either load order, so loading arrow first does not help; single-file
+  `read_parquet` works (tested in the container on Setonix). The pulse
+  check in grist's `backfill()` uses `open_dataset`; the site export
+  loads no GDAL and reads the sums. The fix is one libarrow in the
+  container (R arrow built against the system Arrow).
 - The Setonix home quota (1,024 MB) was full and stopped `ssh-keygen`;
   the pip and uv caches were cleared (532 MB in use after).
 - Open: nothing syncs the Acacia mirror (`raad-scratch`: CDR to
