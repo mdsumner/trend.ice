@@ -93,6 +93,18 @@ work files, mapping and sums are per source, side by side.
 
 Both read the scratch mirrors on Acacia
 (`aad-derived/raad-scratch/<host>/<path>`) by default (`MIRROR_TO`).
+Every catalog refresh rebuilds `WORK/mdim-mirror-<SRC>.vrt` from the index
+published with the catalog (`pawsey/remap_index.sh`): a source the
+mirror holds (listed through `MIRROR_REMOTE`) is read from the mirror,
+and any other, such as the days after the mirror's last sync, from the
+original server. The path stays the same because the sums record it as
+their source; a new path recomputes every date.
+
+The weekly run reads the indexes and catalogs that the raad.virtualize
+standing job republishes on Mondays at 04:00 UTC, so it runs after that
+(Mondays 15:41 AWST). Its push needs a credential that works without a
+prompt: a deploy key with write access and an SSH host alias, as the
+siblings have (`git@github.com-trendsst:...`), not the https remote.
 
 ## Next
 
