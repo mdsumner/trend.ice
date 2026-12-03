@@ -25,7 +25,7 @@ source pawsey/config.sh
 cd "$WORK"
 [ -f "mapping/$SRC/meta.rds" ] || { echo "no mapping: run pawsey/onboard-ice.sh first" >&2; exit 1; }
 $RUN Rscript - <<'R'
-library(arrow)      # FIRST, before anything loads GDAL
+library(arrow)      # with GDAL's libarrow also loaded, open_dataset fails in either order (HANDOFF 2026-12-03 (b))
 library(grist)
 reg <- read_parquet("s2_registry.parquet")
 files <- read_parquet(Sys.getenv("CAT"))

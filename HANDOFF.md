@@ -4,7 +4,47 @@ Running log between sessions and machines (claude.ai cloud workspace, Nectar
 VM, Setonix). Newest entry at the top. Each entry: date, where, what was done,
 what is next, anything blocking. Keep entries short; detail goes in commits.
 
-Clones: Nectar `~/Git/trend.ice`; Gadi `~/trend.ice`.
+Clones: Nectar `~/Git/trend.ice`; Gadi `~/trend.ice`; Setonix
+`$MYSOFTWARE/trend.ice` (the weekly run, which pushes site data to main).
+
+---
+
+## 2026-12-03 (b) - Setonix: scheduled, pushing, caught up
+
+- `$MYSOFTWARE/trend.ice` at `b0e04a0`. Remote
+  `git@github.com-trendice:mdsumner/trend.ice.git`, through the deploy
+  key "Pawsey trend.ice" (write access; `~/.ssh/trendice`, host alias
+  `github.com-trendice` in `~/.ssh/config`).
+- `$MYSOFTWARE/scrontab.d/40-trend.ice.txt` links to
+  `pawsey/scrontab.txt`; `scron install` added the ice-weekly block only
+  (previous scrontab in `scrontab.d/backups`). First scheduled run
+  Monday 2026-12-07, 15:41 AWST. `scron install` reads its `[y/N]` from
+  stdin, so a heredoc or script answers it with `echo y |`.
+- Catch-up run (job 54060873, 9 min 45 s, status 0), 0 dates with a
+  changed source:
+  - cdr-sic: 95 dates to do, 28 added; to 2026-11-22.
+  - asi-sic: 27 to do, 27 added; to 2026-11-28.
+  - cdr-sic-north: 123 to do, 28 added; to 2026-11-22.
+  - The rest (67 south, 95 north) are dates with no upstream field;
+    each run retries them.
+  - Site data pushed as `d955de3`; `site/data/status.json` generated
+    2026-12-03T01:24Z.
+- The log has `pulse check failed (non-fatal): Key error: Attempted to
+  register factory for scheme 'file' but that scheme is already
+  registered` once per source. The run completes. Cause: two Arrow C++
+  libraries in one process, R arrow 25.0.1 and the system libarrow 26
+  that GDAL 3.13.3 links. With both loaded, `open_dataset` fails in
+  either load order, so loading arrow first does not help; single-file
+  `read_parquet` works (tested in the container on Setonix). The pulse
+  check in grist's `backfill()` uses `open_dataset`; the site export
+  loads no GDAL and reads the sums. The fix is one libarrow in the
+  container (R arrow built against the system Arrow).
+- The Setonix home quota (1,024 MB) was full and stopped `ssh-keygen`;
+  the pip and uv caches were cleared (532 MB in use after).
+- Open: nothing syncs the Acacia mirror (`raad-scratch`: CDR to
+  2026-11-05, ASI to 2026-11-12). Later dates read from NSIDC and
+  Bremen each run; a dsn change or a full recompute would read all of
+  them upstream.
 
 ---
 
