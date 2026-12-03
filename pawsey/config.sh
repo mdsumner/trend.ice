@@ -68,6 +68,10 @@ MIRROR_FROM=${MIRROR_FROM:-/vsicurl/https://}
 ## the scratch copies on Acacia (CDR north/south, Bremen ASI); set
 ## MIRROR_TO= (empty) to read from the original servers instead
 MIRROR_TO=${MIRROR_TO-/vsicurl/https://projects.pawsey.org.au/aad-derived/raad-scratch/}
+## the same mirror as an rclone path, to list the files it holds: a source
+## the mirror lacks (a day newer than its last sync) is read from the
+## original server (pawsey/remap_index.sh)
+MIRROR_REMOTE=${MIRROR_REMOTE:-pawsey1197:aad-derived/raad-scratch/}
 BUCKET=${BUCKET:-pawsey1197:aad-derived/trend-ice/s2}   # sums published here
 REGISTRY_URL=${REGISTRY_URL:-https://projects.pawsey.org.au/aad-derived/trend-sst/s2_registry.parquet}
 

@@ -4,7 +4,9 @@
 ## the whole per-user crontab). Select it and install with scron from
 ## AustralianAntarcticDivision/trend (tools/scron):
 ##   scron enable NN-<repo> <this file>; scron diff; scron install
-## Times are Setonix local (AWST). Mondays 03:41.
+## Times are Setonix local (AWST). Mondays 15:41, after the raad.virtualize
+## standing job republishes the indexes and catalogs read here (Mondays
+## 04:00 UTC = 12:00 AWST; its 2026-11-30 run ended at 13:43 AWST).
 #SCRON --job-name=ice-weekly
 #SCRON --account=pawsey1362
 #SCRON --partition=work
@@ -15,4 +17,4 @@
 ## AustralianAntarcticDivision/trend tools/move-to-software.sh)
 #SCRON --chdir=/software/projects/pawsey1362/mdsumner/trend.ice
 #SCRON --output=/scratch/pawsey1362/mdsumner/trend.ice/ice-weekly-%j.out
-41 3 * * 1 bash -l pawsey/weekly.sh
+41 15 * * 1 bash -l pawsey/weekly.sh

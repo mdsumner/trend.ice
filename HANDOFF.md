@@ -8,6 +8,45 @@ Clones: Nectar `~/Git/trend.ice`; Gadi `~/trend.ice`.
 
 ---
 
+## 2026-12-03 - why the site stopped: no schedule, no push, a stale index
+
+- The site data are from 2026-11-17 (CDR to 2026-10-25, ASI to
+  2026-11-03). Three causes, found on Setonix:
+  - `pawsey/scrontab.txt` was never installed: `scrontab -l` has the
+    sst, sla and chl entries only, and `$MYSOFTWARE/scrontab.d` has no
+    trend.ice link. The one weekly run (job 53309363, 17 Nov, by hand)
+    is the only one.
+  - That run's push failed (`could not read Username for
+    'https://github.com'`): the clone's remote is https with no stored
+    credential; the siblings push through deploy keys.
+  - `catalog.sh` fetched a new catalog each run but built
+    `mdim-mirror-<SRC>.vrt` only once (14 and 17 Nov, to 2026-10-25 and
+    2026-11-03). Dates after that are not in it, and the Acacia mirror
+    stops at 2026-11-05 (CDR) and 2026-11-12 (ASI).
+- Fixed here: `remap_index.sh` rebuilds the mirror index from the
+  published one on every catalog refresh, at the same path, remapping
+  only the files the mirror holds (`MIRROR_REMOTE`, listed with rclone);
+  the rest are read from NSIDC or Bremen. Tested on the VM against the
+  published indexes: south 17,542 sources from the mirror and 17
+  (2026-11-06..22) from NSIDC; the 2026-11-05 (mirror) and 2026-11-06
+  and 11-22 (NSIDC) fields read through the one index (26,256, 26,161
+  and 23,641 cells at 15% or more).
+- The catalog addresses dates by label (`time=YYYY-MM-DD`), so the
+  raad.virtualize republish of 2026-11-29, which moved G02202 south
+  dates after 2026-08-08 two positions later (2026-08-09 and 08-10 are
+  holes), changes nothing here. The 17 Nov run recomputed every south
+  date because the dsn path changed (`mdim-mirror.vrt` on 14 Nov,
+  `mdim-mirror-cdr-sic.vrt` since); it is stable now.
+- The weekly entry moves to Mondays 15:41 AWST, after the standing job
+  republishes the indexes (12:00 AWST).
+- Next on Setonix: `git pull` in `$MYSOFTWARE/trend.ice`; a deploy key
+  (`~/.ssh/trendice`, host alias `github.com-trendice`) and the remote
+  `git@github.com-trendice:mdsumner/trend.ice.git`; then `scron enable
+  40-trend.ice pawsey/scrontab.txt`, `scron diff`, `scron install`, and
+  one `bash pawsey/weekly.sh` in a job to catch up.
+
+---
+
 ## 2026-11-17 (b) - the Arctic: CDR north on S2 cells, one bipolar source
 
 - New source `cdr-north` (`pawsey/config.sh`): NSIDC CDR G02202 v6

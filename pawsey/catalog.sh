@@ -20,9 +20,10 @@ elif $RUN ogr2ogr -f Parquet -lco COMPRESSION=SNAPPY "$CAT" "$CAT.src"; then
   echo "re-encoded with GDAL (ogr2ogr)"
 fi
 [ -s "$CAT" ] || { echo "could not re-encode the catalog (no pyarrow, no GDAL Parquet with zstd)" >&2; exit 1; }
-## with a mirror, every row reads through the remapped index instead
+## with a mirror, every row reads through the remapped index instead,
+## rebuilt from the index published with this catalog (pawsey/remap_index.sh)
 if [ -n "$MIRROR_TO" ]; then
-  [ -s "mdim-mirror-$SRC.vrt" ] || bash "$REPO/pawsey/remap_index.sh"
+  bash "$REPO/pawsey/remap_index.sh"
   $RUN python3 -c "
 import pyarrow.parquet as pq, pyarrow as pa
 t = pq.read_table('$CAT')
